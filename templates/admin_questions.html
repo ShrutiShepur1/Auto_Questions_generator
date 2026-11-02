@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Generated Questions - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-1">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
+                    <li class="breadcrumb-item active">Questions</li>
+                </ol>
+            </nav>
+            <h3 class="fw-bold mb-0">
+                <i class="fa-solid fa-circle-question text-primary me-2"></i>AI-Generated Study Questions
+            </h3>
+        </div>
+        <span class="badge bg-warning text-dark fs-6 px-3 py-2 rounded-pill">
+            Total Questions: {{ questions|length }}
+        </span>
+    </div>
+
+    <!-- Questions Filter Pills -->
+    <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-sm btn-primary filter-btn active" data-filter="all">
+            All Questions ({{ questions|length }})
+        </button>
+        <button class="btn btn-sm btn-outline-secondary filter-btn" data-filter="mcq">
+            MCQs Only
+        </button>
+        <button class="btn btn-sm btn-outline-secondary filter-btn" data-filter="qa">
+            Conceptual Q&A Only
+        </button>
+    </div>
+
+    <!-- Questions Table / Cards -->
+    <div class="custom-card p-4">
+        {% if questions %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="questionsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Type</th>
+                            <th>Question Text</th>
+                            <th>Options & Correct Answer</th>
+                            <th>Related Note & Student</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in questions %}
+                        <tr class="q-row" data-type="{{ q.question_type }}">
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                {% if q.question_type == 'mcq' %}
+                                    <span class="badge bg-primary-subtle text-primary border">MCQ</span>
+                                {% else %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border">Q&A</span>
+                                {% endif %}
+                            </td>
+                            <td style="max-width: 320px;">
+                                <div class="fw-semibold text-dark">{{ q.question_text }}</div>
+                                {% if q.explanation %}
+                                    <div class="small text-muted fst-italic mt-1">
+                                        {{ q.explanation }}
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td style="max-width: 250px;">
+                                {% if q.question_type == 'mcq' and q.options %}
+                                    <div class="small mb-1">
+                                        {% for opt in q.options %}
+                                            <span class="d-block text-truncate">{{ opt }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <span class="badge bg-success">
+                                    Correct: {{ q.correct_answer }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ q.note_title }}</div>
+                                <div class="small text-muted">{{ q.student_name }} ({{ q.student_email }})</div>
+                            </td>
+                            <td class="small text-muted">{{ q.created_at[:10] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-clipboard-question text-muted mb-3" style="font-size: 3rem;"></i>
+                <h5 class="fw-bold">No Questions Generated Yet</h5>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const rows = document.querySelectorAll('.q-row');
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => {
+                b.classList.remove('btn-primary', 'active');
+                b.classList.add('btn-outline-secondary');
+            });
+            btn.classList.add('btn-primary', 'active');
+            btn.classList.remove('btn-outline-secondary');
+
+            const filter = btn.dataset.filter;
+            rows.forEach(row => {
+                if (filter === 'all' || row.dataset.type === filter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

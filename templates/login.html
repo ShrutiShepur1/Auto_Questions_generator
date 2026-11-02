@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - AI Study Assistant{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="custom-card p-4 p-md-5">
+                
+                <div class="text-center mb-4">
+                    <div class="stat-icon primary mx-auto mb-2">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Account Login</h3>
+                    <p class="text-muted small">Sign in to your AI Study Assistant account</p>
+                </div>
+
+                <!-- Role Selector Tabs -->
+                <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded-3" id="loginRoleTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link py-2 {{ 'active' if prefilled_role != 'admin' else '' }}" 
+                                id="student-tab" type="button" onclick="setRole('student')">
+                            <i class="fa-solid fa-user-graduate me-1"></i> Student
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link py-2 {{ 'active' if prefilled_role == 'admin' else '' }}" 
+                                id="admin-tab" type="button" onclick="setRole('admin')">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Administrator
+                        </button>
+                    </li>
+                </ul>
+
+                <form method="POST" action="{{ url_for('login') }}">
+                    <input type="hidden" name="role" id="roleInput" value="{{ prefilled_role or 'student' }}">
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">
+                            <span id="emailLabel">Email Address or Username</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa-solid fa-envelope text-muted"></i></span>
+                            <input type="text" class="form-control" id="email" name="email" 
+                                   placeholder="e.g. student@college.edu or admin" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa-solid fa-key text-muted"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Enter your password" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mt-2 shadow-sm">
+                        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Sign In
+                    </button>
+                </form>
+
+                <!-- College Project Demo Login Info Box -->
+                <div class="mt-4 p-3 bg-light rounded-3 border small">
+                    <p class="fw-bold mb-1 text-primary">
+                        <i class="fa-solid fa-circle-question me-1"></i> College Project Demo Credentials:
+                    </p>
+                    <div class="text-muted">
+                        <strong>Admin Login:</strong> <code class="text-dark">admin</code> / Password: <code class="text-dark">admin123</code><br>
+                        <strong>Student Login:</strong> Use the registration link below to create a student account.
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 pt-2 border-top">
+                    <p class="text-muted small mb-0">
+                        Don't have an account yet? 
+                        <a href="{{ url_for('register') }}" class="text-primary fw-semibold text-decoration-none">
+                            Register as a Student
+                        </a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function setRole(role) {
+    document.getElementById('roleInput').value = role;
+    const studentBtn = document.getElementById('student-tab');
+    const adminBtn = document.getElementById('admin-tab');
+    const emailInput = document.getElementById('email');
+
+    if (role === 'admin') {
+        adminBtn.classList.add('active');
+        studentBtn.classList.remove('active');
+        emailInput.placeholder = "admin or admin@studyassistant.com";
+        if (!emailInput.value) emailInput.value = "admin";
+        document.getElementById('password').value = "admin123";
+    } else {
+        studentBtn.classList.add('active');
+        adminBtn.classList.remove('active');
+        emailInput.placeholder = "e.g. student@college.edu";
+        if (emailInput.value === "admin") emailInput.value = "";
+        document.getElementById('password').value = "";
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const prefilled = "{{ prefilled_role or 'student' }}";
+    setRole(prefilled);
+});
+</script>
+{% endblock %}

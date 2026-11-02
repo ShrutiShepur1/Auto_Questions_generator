@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload PDF / Enter Notes - AI Study Assistant{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <h3 class="fw-bold mb-1">
+                        <i class="fa-solid fa-file-circle-plus text-primary me-2"></i>Analyze Study Material
+                    </h3>
+                    <p class="text-muted mb-0">Upload a PDF or paste lecture notes. AI will automatically generate a summary and exam questions.</p>
+                </div>
+                <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                    &larr; Back to Dashboard
+                </a>
+            </div>
+
+            <div class="custom-card p-4 p-md-5">
+                <form method="POST" action="{{ url_for('new_note') }}" enctype="multipart/form-data" id="note-form">
+                    
+                    <!-- Title Field -->
+                    <div class="mb-4">
+                        <label for="title" class="form-label fw-bold">Topic / Chapter Title</label>
+                        <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                               placeholder="e.g. Operating Systems - CPU Scheduling / Neural Networks">
+                        <div class="form-text">Optional. If left blank, a title will be assigned automatically from the file or text.</div>
+                    </div>
+
+                    <!-- Input Mode Selector -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold d-block">Choose Input Method:</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="input_type" id="type_text" value="text" checked>
+                            <label class="btn btn-outline-primary py-2 fw-semibold" for="type_text">
+                                <i class="fa-solid fa-keyboard me-2"></i> Enter / Paste Text
+                            </label>
+
+                            <input type="radio" class="btn-check" name="input_type" id="type_file" value="file">
+                            <label class="btn btn-outline-primary py-2 fw-semibold" for="type_file">
+                                <i class="fa-solid fa-file-pdf me-2"></i> Upload PDF / TXT File
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Section 1: Direct Text Area -->
+                    <div id="text-input-section" class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="notes_text" class="form-label fw-bold mb-0">Notes Content:</label>
+                            <button type="button" class="btn btn-sm btn-outline-info" id="load-sample-btn">
+                                <i class="fa-solid fa-lightbulb me-1"></i> Load Demo Sample
+                            </button>
+                        </div>
+                        <textarea class="form-control font-monospace" id="notes_text" name="notes_text" rows="10" 
+                                  placeholder="Paste your study notes here... or click 'Load Demo Sample' above."></textarea>
+                        <div class="d-flex justify-content-end mt-1">
+                            <span class="small text-muted" id="word-count-display">0 words | 0 characters</span>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: PDF File Upload -->
+                    <div id="file-upload-section" class="mb-4" style="display: none;">
+                        <label for="pdf_file" class="form-label fw-bold">Select Document (.pdf or .txt):</label>
+                        <div class="border border-2 border-dashed rounded-3 p-4 text-center bg-light">
+                            <i class="fa-solid fa-cloud-arrow-up text-primary mb-2" style="font-size: 2.5rem;"></i>
+                            <p class="mb-2 fw-semibold">Choose a document from your computer or drag and drop here</p>
+                            <input type="file" class="form-control" id="pdf_file" name="pdf_file" accept=".pdf,.txt">
+                            <div class="form-text mt-2">Supported formats: PDF, TXT (Maximum file size: 16 MB)</div>
+                        </div>
+                    </div>
+
+                    <!-- AI Tuning Options Grid -->
+                    <div class="p-3 bg-light rounded-3 border mb-4">
+                        <h6 class="fw-bold mb-3 text-dark">
+                            <i class="fa-solid fa-sliders me-2 text-primary"></i>AI Customization Settings
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="summary_length" class="form-label small fw-semibold">Summary Length:</label>
+                                <select class="form-select form-select-sm" id="summary_length" name="summary_length">
+                                    <option value="short">Short (Quick Overview)</option>
+                                    <option value="medium" selected>Medium (Recommended)</option>
+                                    <option value="detailed">Detailed (In-depth Study)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="num_mcqs" class="form-label small fw-semibold">Number of MCQs:</label>
+                                <select class="form-select form-select-sm" id="num_mcqs" name="num_mcqs">
+                                    <option value="3">3 Questions</option>
+                                    <option value="5" selected>5 Questions</option>
+                                    <option value="8">8 Questions</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="num_qa" class="form-label small fw-semibold">Conceptual Q&A:</label>
+                                <select class="form-select form-select-sm" id="num_qa" name="num_qa">
+                                    <option value="2">2 Questions</option>
+                                    <option value="3" selected>3 Questions</option>
+                                    <option value="5">5 Questions</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow" id="generate-btn">
+                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Generate AI Summary & Practice Questions
+                    </button>
+                </form>
+
+                <!-- Processing Overlay / State -->
+                <div id="loading-overlay" class="text-center py-5" style="display: none;">
+                    <div class="spinner-border text-primary" style="width: 3.5rem; height: 3.5rem;" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5 class="fw-bold mt-4">AI is analyzing your study notes...</h5>
+                    <p class="text-muted small">Please wait while the summary, key takeaways, and test questions are being prepared.</p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('note-form');
+    const loadSampleBtn = document.getElementById('load-sample-btn');
+    const notesTextarea = document.getElementById('notes_text');
+    const titleInput = document.getElementById('title');
+    const generateBtn = document.getElementById('generate-btn');
+
+    // Demo Sample Text
+    const sampleTopic = "Database Management Systems and Normalization";
+    const sampleContent = `Database Management System (DBMS) is software used to store, manage, and retrieve user data with appropriate security measures. A relational database system stores data in tables consisting of rows and columns.
+
+Normalization is the process of organizing data in a database to reduce data redundancy and eliminate undesirable characteristics like insertion, update, and deletion anomalies. The primary goal of normalization is to divide large tables into smaller tables and link them using relationships.
+
+First Normal Form (1NF) states that each column must contain atomic values and each record needs to be unique. Second Normal Form (2NF) ensures that the table is in 1NF and all non-key attributes are fully functionally dependent on the primary key. Third Normal Form (3NF) requires the table to be in 2NF and have no transitive dependencies.
+
+The primary advantage of normalization is maintaining data integrity and reducing disk storage requirements. Structured Query Language (SQL) is the standard language used to interact with relational databases. Transactions in DBMS follow ACID properties: Atomicity, Consistency, Isolation, and Durability to ensure reliability. In conclusion, database design and normalization form the core foundation of modern software engineering.`;
+
+    if (loadSampleBtn) {
+        loadSampleBtn.addEventListener('click', () => {
+            titleInput.value = sampleTopic;
+            notesTextarea.value = sampleContent;
+            notesTextarea.dispatchEvent(new Event('input'));
+        });
+    }
+
+    if (form) {
+        form.addEventListener('submit', () => {
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing Content with AI...';
+        });
+    }
+});
+</script>
+{% endblock %}
