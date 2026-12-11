@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Student Registration - AI Study Assistant{% endblock %}
+{% block title %}Student Registration{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -13,18 +13,16 @@
                         <i class="fa-solid fa-user-plus"></i>
                     </div>
                     <h3 class="fw-bold mb-1">Student Registration</h3>
-                    <p class="text-muted small">Create an account to analyze study notes and generate quizzes</p>
+                    <p class="text-muted small">Join {{ website_name }} to analyze study notes and practice quizzes</p>
                 </div>
 
                 <form method="POST" action="{{ url_for('register') }}">
                     <div class="row g-3">
-                        
                         <div class="col-12">
                             <label for="name" class="form-label fw-semibold">Full Name *</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="fa-solid fa-user text-muted"></i></span>
-                                <input type="text" class="form-control" id="name" name="name" 
-                                       placeholder="e.g. John Doe / Rahul Sharma" required>
+                                <input type="text" class="form-control" id="name" name="name" placeholder="e.g. Rahul Sharma" required>
                             </div>
                         </div>
 
@@ -32,8 +30,7 @@
                             <label for="college" class="form-label fw-semibold">College / Department</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="fa-solid fa-building-columns text-muted"></i></span>
-                                <input type="text" class="form-control" id="college" name="college" 
-                                       placeholder="e.g. College of Engineering - Computer Science">
+                                <input type="text" class="form-control" id="college" name="college" placeholder="e.g. Department of Computer Science">
                             </div>
                         </div>
 
@@ -41,8 +38,7 @@
                             <label for="email" class="form-label fw-semibold">Email Address *</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="fa-solid fa-envelope text-muted"></i></span>
-                                <input type="email" class="form-control" id="email" name="email" 
-                                       placeholder="e.g. student@college.edu" required>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="e.g. student@college.edu" required>
                             </div>
                         </div>
 
@@ -50,8 +46,7 @@
                             <label for="password" class="form-label fw-semibold">Password *</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="fa-solid fa-key text-muted"></i></span>
-                                <input type="password" class="form-control" id="password" name="password" 
-                                       placeholder="Minimum 6 characters" required minlength="6">
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Min 6 characters" required minlength="6">
                             </div>
                         </div>
 
@@ -59,8 +54,7 @@
                             <label for="confirm_password" class="form-label fw-semibold">Confirm Password *</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="fa-solid fa-check-double text-muted"></i></span>
-                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
-                                       placeholder="Re-enter password" required minlength="6">
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required minlength="6">
                             </div>
                         </div>
 
@@ -69,16 +63,13 @@
                                 <i class="fa-solid fa-user-check me-2"></i> Complete Registration
                             </button>
                         </div>
-
                     </div>
                 </form>
 
                 <div class="text-center mt-4 pt-2 border-top">
                     <p class="text-muted small mb-0">
-                        Already have an account? 
-                        <a href="{{ url_for('login') }}" class="text-primary fw-semibold text-decoration-none">
-                            Sign In Here
-                        </a>
+                        Already have an account?
+                        <a href="{{ url_for('login') }}" class="text-primary fw-semibold text-decoration-none">Sign In Here</a>
                     </p>
                 </div>
 

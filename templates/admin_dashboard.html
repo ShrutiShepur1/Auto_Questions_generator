@@ -1,116 +1,125 @@
 {% extends 'base.html' %}
 
-{% block title %}Admin Dashboard - AI Study Assistant{% endblock %}
+{% block title %}Admin Dashboard{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container-fluid px-3 px-lg-4 py-4">
 
-    <!-- Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="badge badge-admin fs-6">Admin Panel</span>
+                <span class="badge badge-admin">Admin Panel</span>
                 <h2 class="fw-bold mb-0">Administrator Dashboard</h2>
             </div>
-            <p class="text-muted mb-0">Manage registered college students, inspect uploaded study materials, and monitor AI-generated questions.</p>
+            <p class="text-muted mb-0">Complete overview of students, uploaded PDF/TXT documents, generated questions, and platform activity.</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ url_for('admin_students') }}" class="btn btn-outline-primary">
-                <i class="fa-solid fa-users me-1"></i> All Students
+            <a href="{{ url_for('admin_reports') }}" class="btn btn-outline-primary btn-sm">
+                <i class="fa-solid fa-chart-column me-1"></i> Reports &amp; Analytics
             </a>
-            <a href="{{ url_for('admin_notes') }}" class="btn btn-outline-secondary">
-                <i class="fa-solid fa-book-open me-1"></i> All Notes
+            <a href="{{ url_for('admin_download_report_pdf') }}" class="btn btn-danger btn-sm">
+                <i class="fa-solid fa-file-pdf me-1"></i> PDF Report
             </a>
         </div>
     </div>
 
-    <!-- Admin Metric Cards -->
+    <!-- 4 Key Admin KPI Cards -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-xl-3">
             <div class="stat-card">
-                <div class="stat-icon primary">
-                    <i class="fa-solid fa-users"></i>
-                </div>
+                <div class="stat-icon primary"><i class="fa-solid fa-users"></i></div>
                 <div>
                     <div class="stat-number">{{ stats.total_students }}</div>
                     <div class="stat-label">Total Students</div>
                 </div>
             </div>
         </div>
-
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-xl-3">
             <div class="stat-card">
-                <div class="stat-icon success">
-                    <i class="fa-solid fa-book"></i>
-                </div>
+                <div class="stat-icon success"><i class="fa-solid fa-file-lines"></i></div>
                 <div>
-                    <div class="stat-number">{{ stats.total_notes }}</div>
-                    <div class="stat-label">Uploaded Notes</div>
+                    <div class="stat-number">{{ stats.total_documents }}</div>
+                    <div class="stat-label">Uploaded Documents</div>
                 </div>
             </div>
         </div>
-
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-xl-3">
             <div class="stat-card">
-                <div class="stat-icon warning">
-                    <i class="fa-solid fa-circle-question"></i>
-                </div>
+                <div class="stat-icon warning"><i class="fa-solid fa-circle-question"></i></div>
                 <div>
                     <div class="stat-number">{{ stats.total_questions }}</div>
-                    <div class="stat-label">AI Questions</div>
+                    <div class="stat-label">Generated Questions</div>
                 </div>
             </div>
         </div>
-
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-xl-3">
             <div class="stat-card">
-                <div class="stat-icon secondary">
-                    <i class="fa-solid fa-pen-ruler"></i>
-                </div>
+                <div class="stat-icon secondary"><i class="fa-solid fa-file-pdf"></i></div>
                 <div>
-                    <div class="stat-number">{{ stats.total_quizzes }}</div>
-                    <div class="stat-label">Quizzes Taken</div>
+                    <div class="stat-number">{{ stats.total_file_uploads }}</div>
+                    <div class="stat-label">PDF ({{ stats.total_pdfs }}) / TXT ({{ stats.total_txts }}) Uploads</div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Monthly Chart + Recent Activities -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-chart-bar text-primary me-2"></i>Monthly Question Generation Chart</h5>
+                <canvas id="monthlyChart" height="135"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-bolt text-warning me-2"></i>Recent Activities</h5>
+                {% if activities %}
+                    <ul class="list-group list-group-flush small">
+                        {% for act in activities %}
+                        <li class="list-group-item px-0 py-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-semibold text-dark">{{ act.action }}</span>
+                                <span class="text-muted">{{ act.created_at[:16] }}</span>
+                            </div>
+                            <div class="text-muted">{{ act.details }}</div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted text-center py-4 mb-0">No recent activities logged yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Students & Recent Documents -->
     <div class="row g-4">
-        
-        <!-- Recent Students -->
         <div class="col-lg-6">
             <div class="custom-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0">
-                        <i class="fa-solid fa-user-graduate text-primary me-2"></i>Recently Registered Students
-                    </h5>
-                    <a href="{{ url_for('admin_students') }}" class="small text-decoration-none">View All &rarr;</a>
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-user-graduate text-primary me-2"></i>Recent Students</h5>
+                    <a href="{{ url_for('admin_students') }}" class="small text-decoration-none">Manage &rarr;</a>
                 </div>
-
                 {% if students %}
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0 small">
                             <thead class="table-light">
-                                <tr>
-                                    <th>Student</th>
-                                    <th>College / Department</th>
-                                    <th>Notes</th>
-                                    <th class="text-end">Registered</th>
-                                </tr>
+                                <tr><th>Student</th><th>Status</th><th>Questions</th><th class="text-end">Joined</th></tr>
                             </thead>
                             <tbody>
                                 {% for s in students %}
                                 <tr>
                                     <td>
-                                        <div class="fw-bold text-dark">{{ s.name }}</div>
-                                        <div class="text-muted" style="font-size: 0.75rem;">{{ s.email }}</div>
+                                        <div class="fw-bold">{{ s.name }}</div>
+                                        <div class="text-muted">{{ s.email }}</div>
                                     </td>
-                                    <td>{{ s.college or 'N/A' }}</td>
                                     <td>
-                                        <span class="badge bg-primary-subtle text-primary">
-                                            {{ s.total_notes }}
+                                        <span class="badge {{ 'bg-success' if s.is_active else 'bg-secondary' }}">
+                                            {{ 'Active' if s.is_active else 'Inactive' }}
                                         </span>
                                     </td>
+                                    <td><span class="badge bg-primary-subtle text-primary">{{ s.total_questions }}</span></td>
                                     <td class="text-end text-muted">{{ s.created_at[:10] }}</td>
                                 </tr>
                                 {% endfor %}
@@ -118,62 +127,60 @@
                         </table>
                     </div>
                 {% else %}
-                    <p class="text-muted text-center py-4">No registered students found.</p>
+                    <p class="text-muted text-center py-3 mb-0">No students registered yet.</p>
                 {% endif %}
             </div>
         </div>
 
-        <!-- Recent Uploaded Notes -->
         <div class="col-lg-6">
             <div class="custom-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0">
-                        <i class="fa-solid fa-file-lines text-success me-2"></i>Recent Uploaded Notes
-                    </h5>
-                    <a href="{{ url_for('admin_notes') }}" class="small text-decoration-none">View All &rarr;</a>
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-file-lines text-success me-2"></i>Recent Documents</h5>
+                    <a href="{{ url_for('admin_notes') }}" class="small text-decoration-none">Manage &rarr;</a>
                 </div>
-
                 {% if recent_notes %}
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0 small">
                             <thead class="table-light">
-                                <tr>
-                                    <th>Title</th>
-                                    <th>Student</th>
-                                    <th>Questions</th>
-                                    <th class="text-end">Action</th>
-                                </tr>
+                                <tr><th>Document</th><th>Student</th><th>Type</th><th class="text-end">Questions</th></tr>
                             </thead>
                             <tbody>
                                 {% for n in recent_notes %}
                                 <tr>
-                                    <td>
-                                        <div class="fw-bold text-dark text-truncate" style="max-width: 170px;">
-                                            {{ n.title }}
-                                        </div>
-                                        <div class="text-muted" style="font-size: 0.75rem;">{{ n.word_count_summary }} words summary</div>
-                                    </td>
+                                    <td class="fw-bold text-truncate" style="max-width: 180px;">{{ n.title }}</td>
                                     <td>{{ n.student_name }}</td>
-                                    <td>
-                                        <span class="badge bg-light text-dark border">{{ n.total_questions }} Qs</span>
-                                    </td>
-                                    <td class="text-end">
-                                        <a href="{{ url_for('note_detail', note_id=n.id) }}" class="btn btn-sm btn-outline-primary py-0 px-2">
-                                            View
-                                        </a>
-                                    </td>
+                                    <td><span class="badge bg-light text-dark border text-uppercase">{{ n.file_type }}</span></td>
+                                    <td class="text-end"><span class="badge bg-primary-subtle text-primary">{{ n.total_questions }}</span></td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
                 {% else %}
-                    <p class="text-muted text-center py-4">No notes have been uploaded yet.</p>
+                    <p class="text-muted text-center py-3 mb-0">No documents uploaded yet.</p>
                 {% endif %}
             </div>
         </div>
-
     </div>
 
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const monthlyData = {{ monthly_data|tojson }};
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+        labels: monthlyData.length ? monthlyData.map(m => m.label) : ['Current Month'],
+        datasets: [{
+            label: 'Questions Generated',
+            data: monthlyData.length ? monthlyData.map(m => m.cnt) : [0],
+            backgroundColor: '#4f46e5',
+            borderRadius: 6
+        }]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
 {% endblock %}

@@ -1,22 +1,21 @@
 {% extends 'base.html' %}
 
-{% block title %}Home - AI Study Assistant{% endblock %}
+{% block title %}Home{% endblock %}
 
 {% block content %}
 <div class="container py-4">
 
-    <!-- Hero Section -->
     <div class="hero-banner mb-5 text-center text-md-start">
         <div class="row align-items-center">
             <div class="col-lg-8">
                 <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
-                    <i class="fa-solid fa-sparkles me-1"></i> Intelligent AI College Project
+                    <i class="fa-solid fa-sparkles me-1"></i> AI-Powered Assessment Platform
                 </span>
-                <h1 class="display-5 fw-bold mb-3">AI Study Assistant</h1>
+                <h1 class="display-5 fw-bold mb-3">{{ website_name }}</h1>
                 <p class="lead mb-4 opacity-90">
-                    Stop spending hours reading lengthy textbooks and cluttered notes! Upload your study material or PDF, 
-                    and let our AI instantly generate <strong>concise notes summaries</strong>, <strong>multiple-choice questions (MCQs)</strong>, 
-                    and <strong>practice quizzes</strong> for quick exam preparation.
+                    Upload PDF documents, TXT files, or lecture notes to analyze content automatically and generate
+                    <strong>MCQs</strong>, <strong>True/False</strong>, and <strong>Short Answer</strong> questions
+                    with difficulty levels, explanations, interactive quizzes, and PDF/DOCX export.
                 </p>
                 <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-md-start">
                     <a href="{{ url_for('register') }}" class="btn btn-light btn-lg text-primary fw-bold px-4 shadow-sm">
@@ -25,157 +24,56 @@
                     <a href="{{ url_for('login', role='student') }}" class="btn btn-outline-light btn-lg fw-semibold px-4">
                         <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Student Login
                     </a>
-                    <a href="{{ url_for('login', role='admin') }}" class="btn btn-dark btn-lg fw-semibold px-4 bg-opacity-50 border-white">
+                    <a href="{{ url_for('login', role='admin') }}" class="btn btn-dark btn-lg fw-semibold px-4 border-white">
                         <i class="fa-solid fa-shield-halved me-2"></i> Admin Panel
                     </a>
                 </div>
             </div>
             <div class="col-lg-4 text-center d-none d-lg-block">
-                <i class="fa-solid fa-brain-circuit" style="font-size: 11rem; opacity: 0.85;"></i>
+                <i class="fa-solid fa-clipboard-question" style="font-size: 9.5rem; opacity: 0.85;"></i>
             </div>
         </div>
     </div>
 
-    <!-- How Project Works (Process Steps) -->
-    <div class="mb-5">
-        <div class="text-center mb-4">
-            <h2 class="fw-bold">How the System Works</h2>
-            <p class="text-muted">Transform your study materials into interactive summaries and self-tests in 4 simple steps</p>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-md-3">
-                <div class="custom-card p-4 h-100 text-center">
-                    <div class="stat-icon primary mx-auto mb-3">
-                        <i class="fa-solid fa-file-pdf"></i>
-                    </div>
-                    <h5 class="fw-bold">1. Upload PDF / Text</h5>
-                    <p class="text-muted small mb-0">
-                        Upload your course syllabus PDF file or paste your raw lecture notes into the input box.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="custom-card p-4 h-100 text-center">
-                    <div class="stat-icon secondary mx-auto mb-3">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-                    <h5 class="fw-bold">2. AI Processing</h5>
-                    <p class="text-muted small mb-0">
-                        PyPDF2 extracts document content and our NLP algorithm evaluates key sentences and conceptual terms.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="custom-card p-4 h-100 text-center">
-                    <div class="stat-icon success mx-auto mb-3">
-                        <i class="fa-solid fa-list-check"></i>
-                    </div>
-                    <h5 class="fw-bold">3. Smart Summary</h5>
-                    <p class="text-muted small mb-0">
-                        Get an extractive, bullet-pointed summary highlighting core takeaways with measurable word reduction.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-md-3">
-                <div class="custom-card p-4 h-100 text-center">
-                    <div class="stat-icon warning mx-auto mb-3">
-                        <i class="fa-solid fa-clipboard-question"></i>
-                    </div>
-                    <h5 class="fw-bold">4. Questions & Quiz</h5>
-                    <p class="text-muted small mb-0">
-                        Review auto-generated MCQs and concept Q&A. Take the interactive self-assessment quiz for instant grading.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Features & Technology Grid -->
     <div class="row g-4 mb-5">
-        <div class="col-lg-6">
-            <div class="custom-card p-4 h-100">
-                <h4 class="fw-bold mb-3 text-primary">
-                    <i class="fa-solid fa-user-graduate me-2"></i> Student Panel Features
-                </h4>
-                <ul class="list-unstyled">
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>Secure Student Registration & Login with password hashing</span>
-                    </li>
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>PDF / Text file upload with automatic text parsing</span>
-                    </li>
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>AI Notes Summarization (Short, Medium, or Detailed options)</span>
-                    </li>
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>AI Question Generator: 4-option MCQs and Conceptual Q&A</span>
-                    </li>
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>Interactive Quiz Mode with instant grading and explanations</span>
-                    </li>
-                    <li class="py-2 d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>Personal History & Dashboard to track previous notes and scores</span>
-                    </li>
-                </ul>
+        <div class="col-md-3">
+            <div class="custom-card p-4 h-100 text-center">
+                <div class="stat-icon primary mx-auto mb-3"><i class="fa-solid fa-file-pdf"></i></div>
+                <h5 class="fw-bold">1. Upload &amp; Analyze</h5>
+                <p class="text-muted small mb-0">Upload PDF/TXT or paste notes to inspect word count and estimated questions.</p>
             </div>
         </div>
-
-        <div class="col-lg-6">
-            <div class="custom-card p-4 h-100">
-                <h4 class="fw-bold mb-3 text-danger">
-                    <i class="fa-solid fa-shield-halved me-2"></i> Admin Panel Features
-                </h4>
-                <ul class="list-unstyled">
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>Dedicated Admin Login & Administrative Overview Dashboard</span>
-                    </li>
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>View all registered students and their enrolled college/branch</span>
-                    </li>
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>Inspect all uploaded notes and generated summaries</span>
-                    </li>
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>Review all generated questions (MCQs and Conceptual Q&A)</span>
-                    </li>
-                    <li class="py-2 border-bottom d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>Delete student accounts with cascading cleanup of their notes</span>
-                    </li>
-                    <li class="py-2 d-flex align-items-center">
-                        <i class="fa-solid fa-check text-success me-3"></i>
-                        <span>Platform-wide metrics and total usage statistics</span>
-                    </li>
-                </ul>
+        <div class="col-md-3">
+            <div class="custom-card p-4 h-100 text-center">
+                <div class="stat-icon secondary mx-auto mb-3"><i class="fa-solid fa-sliders"></i></div>
+                <h5 class="fw-bold">2. Customize AI</h5>
+                <p class="text-muted small mb-0">Choose Easy, Medium, Hard, or Mixed difficulty and exact question counts.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="custom-card p-4 h-100 text-center">
+                <div class="stat-icon success mx-auto mb-3"><i class="fa-solid fa-circle-check"></i></div>
+                <h5 class="fw-bold">3. Unique Questions</h5>
+                <p class="text-muted small mb-0">Generate deduplicated MCQs, True/False, and Short Answer items with explanations.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="custom-card p-4 h-100 text-center">
+                <div class="stat-icon warning mx-auto mb-3"><i class="fa-solid fa-file-export"></i></div>
+                <h5 class="fw-bold">4. Quiz &amp; Export</h5>
+                <p class="text-muted small mb-0">Practice in the interactive quiz module, track analytics, or export PDF/DOCX.</p>
             </div>
         </div>
     </div>
 
-    <!-- Tech Stack Pill Showcase -->
     <div class="custom-card p-4 text-center">
-        <h5 class="fw-bold mb-3">Technology Stack Used</h5>
+        <h5 class="fw-bold mb-3">Technology Stack</h5>
         <div class="d-flex flex-wrap justify-content-center gap-2">
             <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-brands fa-python text-primary me-1"></i> Python Flask</span>
-            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-solid fa-database text-warning me-1"></i> SQLite Database</span>
-            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-solid fa-file-lines text-danger me-1"></i> PyPDF2 Extraction</span>
-            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-solid fa-robot text-info me-1"></i> NLP & Hugging Face AI</span>
-            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-brands fa-html5 text-danger me-1"></i> HTML5 & CSS3</span>
-            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-brands fa-bootstrap text-purple me-1"></i> Bootstrap 5</span>
-            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-brands fa-js text-warning me-1"></i> JavaScript (DOM & Fetch)</span>
+            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-solid fa-database text-warning me-1"></i> MySQL 8.0</span>
+            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-solid fa-file-pdf text-danger me-1"></i> PyPDF &amp; Report/DOCX Export</span>
+            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-solid fa-brain text-info me-1"></i> NLP Question Engine</span>
+            <span class="badge bg-light text-dark border p-2 px-3 fs-6"><i class="fa-solid fa-chart-line text-success me-1"></i> Chart.js Analytics</span>
         </div>
     </div>
 

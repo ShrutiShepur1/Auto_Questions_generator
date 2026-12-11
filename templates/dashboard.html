@@ -1,66 +1,56 @@
 {% extends 'base.html' %}
 
-{% block title %}Student Dashboard - AI Study Assistant{% endblock %}
+{% block title %}Student Dashboard{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container-fluid px-3 px-lg-4 py-4">
 
-    <!-- Header Section -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <h2 class="fw-bold mb-1">Student Dashboard</h2>
-            <p class="text-muted mb-0">Welcome, <span class="text-primary fw-semibold">{{ current_user.name }}</span>! Accelerate your exam preparation with AI.</p>
+            <p class="text-muted mb-0">Welcome back, <span class="text-primary fw-semibold">{{ current_user.name }}</span>! Analyze study documents and generate exam-ready questions.</p>
         </div>
-        <div>
-            <a href="{{ url_for('new_note') }}" class="btn btn-primary btn-lg shadow-sm">
-                <i class="fa-solid fa-plus-circle me-2"></i> Upload New Notes / PDF
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('student_question_bank') }}" class="btn btn-outline-primary">
+                <i class="fa-solid fa-layer-group me-1"></i> Question Bank
+            </a>
+            <a href="{{ url_for('new_note') }}" class="btn btn-primary shadow-sm">
+                <i class="fa-solid fa-cloud-arrow-up me-2"></i> Upload &amp; Analyze
             </a>
         </div>
     </div>
 
-    <!-- Stat Metric Cards -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <div class="stat-card">
-                <div class="stat-icon primary">
-                    <i class="fa-solid fa-book"></i>
-                </div>
+                <div class="stat-icon primary"><i class="fa-solid fa-file-lines"></i></div>
                 <div>
-                    <div class="stat-number">{{ stats.total_notes }}</div>
-                    <div class="stat-label">Total Notes Analyzed</div>
+                    <div class="stat-number">{{ stats.total_documents }}</div>
+                    <div class="stat-label">Documents Analyzed</div>
                 </div>
             </div>
         </div>
-
         <div class="col-6 col-md-3">
             <div class="stat-card">
-                <div class="stat-icon success">
-                    <i class="fa-solid fa-circle-question"></i>
-                </div>
+                <div class="stat-icon success"><i class="fa-solid fa-circle-question"></i></div>
                 <div>
                     <div class="stat-number">{{ stats.total_questions }}</div>
                     <div class="stat-label">Generated Questions</div>
                 </div>
             </div>
         </div>
-
         <div class="col-6 col-md-3">
             <div class="stat-card">
-                <div class="stat-icon warning">
-                    <i class="fa-solid fa-pen-ruler"></i>
-                </div>
+                <div class="stat-icon warning"><i class="fa-solid fa-pen-ruler"></i></div>
                 <div>
                     <div class="stat-number">{{ stats.total_quizzes }}</div>
                     <div class="stat-label">Quizzes Completed</div>
                 </div>
             </div>
         </div>
-
         <div class="col-6 col-md-3">
             <div class="stat-card">
-                <div class="stat-icon secondary">
-                    <i class="fa-solid fa-chart-line"></i>
-                </div>
+                <div class="stat-icon secondary"><i class="fa-solid fa-chart-line"></i></div>
                 <div>
                     <div class="stat-number">{{ stats.avg_score }}%</div>
                     <div class="stat-label">Average Score</div>
@@ -70,13 +60,10 @@
     </div>
 
     <div class="row g-4">
-        <!-- Recent Notes List -->
         <div class="col-lg-8">
             <div class="custom-card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0">
-                        <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> Recent Notes
-                    </h5>
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-book-open text-primary me-2"></i> Recent Documents</h5>
                     {% if recent_notes %}
                         <a href="{{ url_for('student_history') }}" class="small text-decoration-none">View All &rarr;</a>
                     {% endif %}
@@ -87,47 +74,36 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Topic Title</th>
-                                    <th>Word Count</th>
+                                    <th>Document Title</th>
+                                    <th>Words</th>
                                     <th>Questions</th>
                                     <th>Date</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for note in recent_notes %}
+                                {% for doc in recent_notes %}
                                 <tr>
                                     <td>
-                                        <div class="fw-bold text-dark">{{ note.title }}</div>
+                                        <div class="fw-bold text-dark">{{ doc.title }}</div>
                                         <div class="small text-muted">
-                                            {% if note.file_name %}
-                                                <i class="fa-solid fa-paperclip me-1"></i> {{ note.file_name }}
+                                            {% if doc.file_type == 'pdf' %}
+                                                <i class="fa-solid fa-file-pdf text-danger me-1"></i> {{ doc.file_name }}
+                                            {% elif doc.file_type == 'txt' %}
+                                                <i class="fa-solid fa-file-lines text-info me-1"></i> {{ doc.file_name }}
                                             {% else %}
                                                 <i class="fa-solid fa-keyboard me-1"></i> Direct Text
                                             {% endif %}
                                         </div>
                                     </td>
-                                    <td>
-                                        <span class="badge bg-light text-dark border">
-                                            {{ note.word_count_original }} &rarr; {{ note.word_count_summary }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-primary-subtle text-primary fw-bold">
-                                            {{ note.total_questions }} Qs
-                                        </span>
-                                    </td>
-                                    <td class="small text-muted">
-                                        {{ note.created_at[:10] }}
-                                    </td>
+                                    <td><span class="badge bg-light text-dark border">{{ doc.word_count_original }}</span></td>
+                                    <td><span class="badge bg-primary-subtle text-primary fw-bold">{{ doc.total_questions }} Qs</span></td>
+                                    <td class="small text-muted">{{ doc.created_at[:10] }}</td>
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm">
-                                            <a href="{{ url_for('note_detail', note_id=note.id) }}" class="btn btn-outline-primary" title="View Summary">
-                                                <i class="fa-solid fa-eye"></i>
-                                            </a>
-                                            <a href="{{ url_for('take_quiz', note_id=note.id) }}" class="btn btn-outline-success" title="Take Quiz">
-                                                <i class="fa-solid fa-pencil"></i>
-                                            </a>
+                                            <a href="{{ url_for('note_detail', note_id=doc.id) }}" class="btn btn-outline-primary" title="View"><i class="fa-solid fa-eye"></i></a>
+                                            <a href="{{ url_for('take_quiz', note_id=doc.id) }}" class="btn btn-outline-success" title="Quiz"><i class="fa-solid fa-play"></i></a>
+                                            <a href="{{ url_for('export_document_questions', doc_id=doc.id, fmt='pdf') }}" class="btn btn-outline-danger" title="Export PDF"><i class="fa-solid fa-file-pdf"></i></a>
                                         </div>
                                     </td>
                                 </tr>
@@ -137,56 +113,47 @@
                     </div>
                 {% else %}
                     <div class="text-center py-5">
-                        <i class="fa-regular fa-folder-open text-muted mb-3" style="font-size: 3rem;"></i>
-                        <h6 class="fw-bold">No Study Notes Yet</h6>
-                        <p class="text-muted small mb-3">Upload your first PDF or lecture notes to generate smart summaries and MCQs.</p>
-                        <a href="{{ url_for('new_note') }}" class="btn btn-primary btn-sm">
-                            <i class="fa-solid fa-upload me-1"></i> Upload Notes Now
-                        </a>
+                        <i class="fa-regular fa-folder-open text-muted mb-3" style="font-size: 2.8rem;"></i>
+                        <h6 class="fw-bold">No Documents Yet</h6>
+                        <p class="text-muted small mb-3">Upload your first PDF or TXT file to analyze content and generate questions.</p>
+                        <a href="{{ url_for('new_note') }}" class="btn btn-primary btn-sm">Upload &amp; Analyze Now</a>
                     </div>
                 {% endif %}
             </div>
         </div>
 
-        <!-- Quick Actions & Recent Scores -->
         <div class="col-lg-4">
-            <!-- Fast Action Banner -->
             <div class="custom-card p-4 mb-4 text-white" style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);">
-                <h5 class="fw-bold mb-2"><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Fast AI Summarizer</h5>
+                <h5 class="fw-bold mb-2"><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Smart Question Generator</h5>
                 <p class="small opacity-90 mb-3">
-                    Paste any textbook chapter or upload a PDF document. Receive key takeaways and test questions in under 30 seconds!
+                    Analyze PDF/TXT content, preview estimated questions, pick difficulty, and export as PDF or DOCX.
                 </p>
                 <a href="{{ url_for('new_note') }}" class="btn btn-light text-primary fw-bold w-100 shadow-sm">
-                    Start New Analysis
+                    Start Upload &amp; Analysis
                 </a>
             </div>
 
-            <!-- Recent Quiz Performance -->
             <div class="custom-card p-4">
-                <h6 class="fw-bold mb-3">
-                    <i class="fa-solid fa-trophy text-warning me-2"></i> Recent Quiz Results
-                </h6>
-
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="fa-solid fa-trophy text-warning me-2"></i> Recent Quiz Results</h6>
+                    <a href="{{ url_for('student_analytics') }}" class="small text-decoration-none">Analytics &rarr;</a>
+                </div>
                 {% if recent_scores %}
                     <ul class="list-group list-group-flush small">
                         {% for qs in recent_scores %}
                         <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-semibold text-truncate" style="max-width: 170px;">{{ qs.note_title }}</div>
+                                <div class="fw-semibold text-truncate" style="max-width: 170px;">{{ qs.document_title }}</div>
                                 <div class="text-muted" style="font-size: 0.75rem;">{{ qs.created_at[:16] }}</div>
                             </div>
-                            <div>
-                                <span class="badge {{ 'bg-success' if qs.percentage >= 70 else ('bg-warning text-dark' if qs.percentage >= 40 else 'bg-danger') }}">
-                                    {{ qs.score }}/{{ qs.total }} ({{ qs.percentage }}%)
-                                </span>
-                            </div>
+                            <span class="badge {{ 'bg-success' if qs.percentage >= 70 else ('bg-warning text-dark' if qs.percentage >= 40 else 'bg-danger') }}">
+                                {{ qs.score }}/{{ qs.total }} ({{ qs.percentage }}%)
+                            </span>
                         </li>
                         {% endfor %}
                     </ul>
                 {% else %}
-                    <p class="text-muted small mb-0 text-center py-3">
-                        No quiz attempts recorded yet. Click 'Take Quiz' on any summarized note!
-                    </p>
+                    <p class="text-muted small mb-0 text-center py-3">No quiz attempts yet.</p>
                 {% endif %}
             </div>
         </div>

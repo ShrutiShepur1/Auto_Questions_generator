@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Performance Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-chart-line text-primary me-2"></i>Student Performance Analytics</h3>
+        <p class="text-muted mb-0">Track your quiz accuracy, best scores, and generated question distribution.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon primary"><i class="fa-solid fa-file-lines"></i></div>
+                <div><div class="stat-number">{{ stats.total_documents }}</div><div class="stat-label">Documents</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon success"><i class="fa-solid fa-circle-question"></i></div>
+                <div><div class="stat-number">{{ stats.total_questions }}</div><div class="stat-label">Questions Created</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon warning"><i class="fa-solid fa-trophy"></i></div>
+                <div><div class="stat-number">{{ analytics.best_score }}%</div><div class="stat-label">Best Quiz Score</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon secondary"><i class="fa-solid fa-percent"></i></div>
+                <div><div class="stat-number">{{ analytics.avg_score }}%</div><div class="stat-label">Average Score</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Quiz Score Trend (%)</h5>
+                <canvas id="quizTrendChart" height="140"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Questions by Type &amp; Difficulty</h5>
+                <canvas id="typeChart" height="170"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const trendData = {{ analytics.quiz_trend|tojson }};
+const typeCounts = {{ analytics.type_counts|tojson }};
+
+new Chart(document.getElementById('quizTrendChart'), {
+    type: 'line',
+    data: {
+        labels: trendData.length ? trendData.map(x => x.document_title.slice(0, 18)) : ['No Quizzes Yet'],
+        datasets: [{
+            label: 'Score %',
+            data: trendData.length ? trendData.map(x => x.percentage) : [0],
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79,70,229,0.12)',
+            fill: true,
+            tension: 0.3
+        }]
+    },
+    options: { scales: { y: { min: 0, max: 100 } } }
+});
+
+new Chart(document.getElementById('typeChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['MCQ', 'True / False', 'Short Answer'],
+        datasets: [{
+            data: [typeCounts.mcq || 0, typeCounts.true_false || 0, typeCounts.short_answer || 0],
+            backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981']
+        }]
+    }
+});
+</script>
+{% endblock %}

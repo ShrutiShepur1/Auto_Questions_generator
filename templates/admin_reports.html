@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports &amp; Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-chart-column text-primary me-2"></i>Reports &amp; Analytics</h3>
+            <p class="text-muted mb-0">Track active question generators, popular question types, daily/monthly reports, and export PDF reports.</p>
+        </div>
+        <a href="{{ url_for('admin_download_report_pdf') }}" class="btn btn-danger fw-semibold shadow-sm">
+            <i class="fa-solid fa-file-pdf me-2"></i> Download PDF Report
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon primary"><i class="fa-solid fa-user-check"></i></div>
+                <div>
+                    <div class="stat-number">{{ reports.active_generators }} / {{ reports.total_students }}</div>
+                    <div class="stat-label">Students Generated Qs</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon success"><i class="fa-solid fa-circle-question"></i></div>
+                <div>
+                    <div class="stat-number">{{ stats.total_questions }}</div>
+                    <div class="stat-label">Total Questions</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon warning"><i class="fa-solid fa-file-pdf"></i></div>
+                <div>
+                    <div class="stat-number">{{ stats.total_pdfs }} / {{ stats.total_txts }}</div>
+                    <div class="stat-label">PDF / TXT Uploads</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon secondary"><i class="fa-solid fa-pen-ruler"></i></div>
+                <div>
+                    <div class="stat-number">{{ stats.total_quizzes }}</div>
+                    <div class="stat-label">Quizzes Completed</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold mb-3">Most Generated Question Types</h5>
+                <canvas id="typeDistChart" height="190"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="custom-card p-4 h-100">
+                <ul class="nav nav-pills mb-3" role="tablist">
+                    <li class="nav-item"><button class="nav-link active btn-sm" data-bs-toggle="pill" data-bs-target="#monthly-tab" type="button">Monthly Report</button></li>
+                    <li class="nav-item"><button class="nav-link btn-sm" data-bs-toggle="pill" data-bs-target="#daily-tab" type="button">Daily Report (14 Days)</button></li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="monthly-tab">
+                        <canvas id="monthlyRepChart" height="150"></canvas>
+                    </div>
+                    <div class="tab-pane fade" id="daily-tab">
+                        <canvas id="dailyRepChart" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-card p-4">
+        <h5 class="fw-bold mb-3">Top Students by Questions Generated</h5>
+        {% if reports.top_students %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>#</th><th>Student</th><th>Email</th><th>College</th><th>Documents</th><th>Questions Generated</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for s in reports.top_students %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td class="fw-bold">{{ s.name }}</td>
+                            <td class="small text-muted">{{ s.email }}</td>
+                            <td class="small">{{ s.college or 'N/A' }}</td>
+                            <td>{{ s.docs_count }}</td>
+                            <td><span class="badge bg-primary">{{ s.questions_count }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3 mb-0">No student activity yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const byType = {{ reports.by_type|tojson }};
+const monthlyRep = {{ reports.monthly|tojson }};
+const dailyRep = {{ reports.daily|tojson }};
+
+const typeNames = { mcq: 'MCQ', true_false: 'True/False', short_answer: 'Short Answer' };
+new Chart(document.getElementById('typeDistChart'), {
+    type: 'doughnut',
+    data: {
+        labels: byType.length ? byType.map(t => typeNames[t.question_type] || t.question_type) : ['No Data'],
+        datasets: [{
+            data: byType.length ? byType.map(t => t.cnt) : [1],
+            backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981']
+        }]
+    }
+});
+
+new Chart(document.getElementById('monthlyRepChart'), {
+    type: 'bar',
+    data: {
+        labels: monthlyRep.length ? monthlyRep.map(m => m.label) : ['No Data'],
+        datasets: [{ label: 'Questions', data: monthlyRep.length ? monthlyRep.map(m => m.cnt) : [0], backgroundColor: '#4f46e5', borderRadius: 6 }]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+
+new Chart(document.getElementById('dailyRepChart'), {
+    type: 'line',
+    data: {
+        labels: dailyRep.length ? dailyRep.map(d => d.day) : ['No Data'],
+        datasets: [{ label: 'Questions', data: dailyRep.length ? dailyRep.map(d => d.cnt) : [0], borderColor: '#10b981', fill: true, backgroundColor: 'rgba(16,185,129,0.12)' }]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
+{% endblock %}

@@ -1,29 +1,38 @@
 {% extends 'base.html' %}
 
-{% block title %}Uploaded Notes - Admin Panel{% endblock %}
+{% block title %}Document Management{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container-fluid px-3 px-lg-4 py-4">
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small mb-1">
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
-                    <li class="breadcrumb-item active">Uploaded Notes</li>
-                </ol>
-            </nav>
-            <h3 class="fw-bold mb-0">
-                <i class="fa-solid fa-book-open text-primary me-2"></i>All Uploaded Notes
-            </h3>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-file-lines text-primary me-2"></i>Document Management</h3>
+            <p class="text-muted mb-0">Inspect PDF, TXT, and text documents uploaded by students and delete outdated files.</p>
         </div>
-        <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">
-            Total Notes: {{ notes|length }}
-        </span>
+        <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">Total Documents: {{ notes|length }}</span>
     </div>
 
-    <!-- Notes Table -->
+    <div class="custom-card p-3 mb-4">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="Search document title, filename, or student...">
+            </div>
+            <div class="col-md-3">
+                <select name="file_type" class="form-select form-select-sm">
+                    <option value="">All Formats</option>
+                    <option value="pdf" {{ 'selected' if file_type == 'pdf' else '' }}>PDF Only</option>
+                    <option value="txt" {{ 'selected' if file_type == 'txt' else '' }}>TXT Only</option>
+                    <option value="text" {{ 'selected' if file_type == 'text' else '' }}>Direct Text</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                <a href="{{ url_for('admin_notes') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
     <div class="custom-card p-4">
         {% if notes %}
             <div class="table-responsive">
@@ -31,10 +40,10 @@
                     <thead class="table-light">
                         <tr>
                             <th>#</th>
-                            <th>Note Title</th>
-                            <th>Student</th>
-                            <th>Input Source</th>
-                            <th>Original &rarr; Summary Words</th>
+                            <th>Document Name</th>
+                            <th>Uploaded By (Student)</th>
+                            <th>Format</th>
+                            <th>Words</th>
                             <th>Questions</th>
                             <th>Upload Date</th>
                             <th class="text-end">Actions</th>
@@ -45,46 +54,28 @@
                         <tr>
                             <td>{{ loop.index }}</td>
                             <td>
-                                <a href="{{ url_for('note_detail', note_id=n.id) }}" class="fw-bold text-dark text-decoration-none">
-                                    {{ n.title }}
-                                </a>
+                                <a href="{{ url_for('note_detail', note_id=n.id) }}" class="fw-bold text-dark text-decoration-none">{{ n.title }}</a>
+                                {% if n.file_name %}
+                                    <div class="small text-muted">{{ n.file_name }}</div>
+                                {% endif %}
                             </td>
                             <td>
                                 <div class="fw-semibold">{{ n.student_name }}</div>
                                 <div class="small text-muted">{{ n.student_email }}</div>
                             </td>
                             <td>
-                                {% if n.file_name %}
-                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                                        <i class="fa-solid fa-file-pdf me-1"></i> {{ n.file_name }}
-                                    </span>
-                                {% else %}
-                                    <span class="badge bg-secondary-subtle text-secondary border">
-                                        <i class="fa-solid fa-font me-1"></i> Text Input
-                                    </span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <span class="badge bg-light text-dark border">
-                                    {{ n.word_count_original }} &rarr; {{ n.word_count_summary }}
+                                <span class="badge {{ 'bg-danger-subtle text-danger' if n.file_type == 'pdf' else ('bg-info-subtle text-info' if n.file_type == 'txt' else 'bg-secondary-subtle text-secondary') }} border text-uppercase">
+                                    {{ n.file_type }}
                                 </span>
                             </td>
-                            <td>
-                                <span class="badge bg-primary-subtle text-primary">
-                                    {{ n.total_questions }} Qs
-                                </span>
-                            </td>
+                            <td>{{ n.word_count_original }}</td>
+                            <td><span class="badge bg-primary-subtle text-primary">{{ n.total_questions }} Qs</span></td>
                             <td class="small text-muted">{{ n.created_at[:16] }}</td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{{ url_for('note_detail', note_id=n.id) }}" class="btn btn-outline-primary" title="View Full Note">
-                                        <i class="fa-solid fa-eye me-1"></i> View
-                                    </a>
-                                    <form method="POST" action="{{ url_for('delete_note', note_id=n.id) }}" 
-                                          onsubmit="return confirm('Are you sure you want to delete this note?');" class="d-inline">
-                                        <button type="submit" class="btn btn-outline-danger" title="Delete Note">
-                                            <i class="fa-solid fa-trash"></i>
-                                        </button>
+                                    <a href="{{ url_for('note_detail', note_id=n.id) }}" class="btn btn-outline-primary"><i class="fa-solid fa-eye"></i></a>
+                                    <form method="POST" action="{{ url_for('delete_note', note_id=n.id) }}" onsubmit="return confirm('Delete this document?');" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
                                     </form>
                                 </div>
                             </td>
@@ -94,10 +85,7 @@
                 </table>
             </div>
         {% else %}
-            <div class="text-center py-5">
-                <i class="fa-solid fa-folder-open text-muted mb-3" style="font-size: 3rem;"></i>
-                <h5 class="fw-bold">No Notes Uploaded Yet</h5>
-            </div>
+            <p class="text-muted text-center py-4 mb-0">No documents found.</p>
         {% endif %}
     </div>
 

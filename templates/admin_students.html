@@ -1,42 +1,43 @@
 {% extends 'base.html' %}
 
-{% block title %}Manage Students - Admin Panel{% endblock %}
+{% block title %}Student Management{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container-fluid px-3 px-lg-4 py-4">
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small mb-1">
-                    <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin</a></li>
-                    <li class="breadcrumb-item active">Students</li>
-                </ol>
-            </nav>
-            <h3 class="fw-bold mb-0">
-                <i class="fa-solid fa-users text-primary me-2"></i>Registered Students
-            </h3>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-users text-primary me-2"></i>Student Management</h3>
+            <p class="text-muted mb-0">Search students, inspect details, activate/deactivate accounts, and track question counts.</p>
         </div>
-        <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
-            Total Students: {{ students|length }}
-        </span>
+        <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">Total: {{ students|length }}</span>
     </div>
 
-    <!-- Students Table -->
+    <div class="custom-card p-3 mb-4">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search by student name, email, or college...">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-magnifying-glass me-1"></i> Search</button>
+                <a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
     <div class="custom-card p-4">
         {% if students %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th># ID</th>
-                            <th>Student Name</th>
-                            <th>Email Address</th>
-                            <th>College / Department</th>
-                            <th>Registration Date</th>
-                            <th>Notes Uploaded</th>
-                            <th>Questions Generated</th>
+                            <th>#</th>
+                            <th>Student Details</th>
+                            <th>College</th>
+                            <th>Documents</th>
+                            <th>Questions Created</th>
+                            <th>Status</th>
+                            <th>Joined</th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
@@ -46,42 +47,62 @@
                             <td>#{{ s.id }}</td>
                             <td>
                                 <div class="fw-bold text-dark">{{ s.name }}</div>
+                                <div class="small text-muted">{{ s.email }}</div>
                             </td>
+                            <td class="small">{{ s.college or 'Not specified' }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ s.total_documents }} Docs</span></td>
+                            <td><span class="badge bg-primary-subtle text-primary fw-bold">{{ s.total_questions }} Qs</span></td>
                             <td>
-                                <code>{{ s.email }}</code>
+                                <span class="badge {{ 'bg-success' if s.is_active else 'bg-secondary' }}">
+                                    {{ 'Active' if s.is_active else 'Deactivated' }}
+                                </span>
                             </td>
-                            <td>{{ s.college or 'Not specified' }}</td>
                             <td class="small text-muted">{{ s.created_at[:10] }}</td>
-                            <td>
-                                <span class="badge bg-light text-dark border">
-                                    {{ s.total_notes }} Notes
-                                </span>
-                            </td>
-                            <td>
-                                <span class="badge bg-primary-subtle text-primary">
-                                    {{ s.total_questions }} Questions
-                                </span>
-                            </td>
                             <td class="text-end">
-                                <form method="POST" action="{{ url_for('admin_delete_student', student_id=s.id) }}" 
-                                      onsubmit="return confirm('Warning: This student and all their uploaded notes, questions, and quiz scores will be permanently deleted! Are you sure?');" 
-                                      class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Student">
-                                        <i class="fa-solid fa-user-xmark me-1"></i> Delete Student
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#studentModal{{ s.id }}" title="View Details">
+                                        <i class="fa-solid fa-eye"></i>
                                     </button>
-                                </form>
+                                    <form method="POST" action="{{ url_for('admin_toggle_student', student_id=s.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm {{ 'btn-outline-warning' if s.is_active else 'btn-outline-success' }}" title="{{ 'Deactivate' if s.is_active else 'Activate' }}">
+                                            <i class="fa-solid {{ 'fa-user-slash' if s.is_active else 'fa-user-check' }}"></i>
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin_delete_student', student_id=s.id) }}"
+                                          onsubmit="return confirm('Delete this student and all their records?');" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Student"><i class="fa-solid fa-trash"></i></button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
+
+                        <!-- Student Details Modal -->
+                        <div class="modal fade" id="studentModal{{ s.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold">Student Details: {{ s.name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body small">
+                                        <p><strong>ID:</strong> #{{ s.id }}</p>
+                                        <p><strong>Email:</strong> {{ s.email }}</p>
+                                        <p><strong>College / Dept:</strong> {{ s.college or 'Not specified' }}</p>
+                                        <p><strong>Status:</strong> {{ 'Active' if s.is_active else 'Deactivated' }}</p>
+                                        <p><strong>Documents Uploaded:</strong> {{ s.total_documents }}</p>
+                                        <p><strong>Questions Generated:</strong> {{ s.total_questions }}</p>
+                                        <p><strong>Quizzes Taken:</strong> {{ s.total_quizzes }} (Avg: {{ s.avg_score or 0 }}%)</p>
+                                        <p class="mb-0"><strong>Registered On:</strong> {{ s.created_at }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         {% else %}
-            <div class="text-center py-5">
-                <i class="fa-solid fa-users-slash text-muted mb-3" style="font-size: 3rem;"></i>
-                <h5 class="fw-bold">No Students Registered Yet</h5>
-                <p class="text-muted small">Registered students will appear in this management table.</p>
-            </div>
+            <p class="text-muted text-center py-4 mb-0">No students found.</p>
         {% endif %}
     </div>
 

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Settings{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-gear text-primary me-2"></i>Settings</h3>
+            <p class="text-muted mb-0">Manage website branding, admin profile, password security, and session logout.</p>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger fw-semibold">
+            <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Website Name -->
+        <div class="col-lg-4">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-globe text-primary me-2"></i>Website Name</h5>
+                <form method="POST" action="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="action" value="website">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Website Title</label>
+                        <input type="text" name="website_name" value="{{ current_website_name }}" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Website Name</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Profile -->
+        <div class="col-lg-4">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-user-shield text-success me-2"></i>Admin Profile</h5>
+                <form method="POST" action="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="action" value="profile">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Full Name</label>
+                        <input type="text" name="name" value="{{ admin_user.name }}" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Email Address</label>
+                        <input type="email" name="email" value="{{ admin_user.email }}" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Organization / College</label>
+                        <input type="text" name="college" value="{{ admin_user.college or '' }}" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Update Profile</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="col-lg-4">
+            <div class="custom-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-key text-warning me-2"></i>Change Password</h5>
+                <form method="POST" action="{{ url_for('admin_settings') }}">
+                    <input type="hidden" name="action" value="password">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Current Password</label>
+                        <input type="password" name="current_password" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">New Password</label>
+                        <input type="password" name="new_password" class="form-control" minlength="6" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Confirm New Password</label>
+                        <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning text-dark fw-semibold w-100">Change Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

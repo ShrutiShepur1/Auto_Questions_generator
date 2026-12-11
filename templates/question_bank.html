@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}My Question Bank{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-layer-group text-primary me-2"></i>My Question Bank</h3>
+            <p class="text-muted mb-0">Search, filter, manage, and export all your generated questions.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('export_student_question_bank', fmt='pdf', type=filters.type, difficulty=filters.difficulty, search=filters.search, document_id=filters.document_id) }}" class="btn btn-outline-danger btn-sm">
+                <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
+            </a>
+            <a href="{{ url_for('export_student_question_bank', fmt='docx', type=filters.type, difficulty=filters.difficulty, search=filters.search, document_id=filters.document_id) }}" class="btn btn-outline-primary btn-sm">
+                <i class="fa-solid fa-file-word me-1"></i> Export DOCX
+            </a>
+        </div>
+    </div>
+
+    <div class="custom-card p-3 mb-4">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Search</label>
+                <input type="text" name="search" value="{{ filters.search }}" class="form-control form-control-sm" placeholder="Keyword or answer...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Type</label>
+                <select name="type" class="form-select form-select-sm">
+                    <option value="">All Types</option>
+                    <option value="mcq" {{ 'selected' if filters.type == 'mcq' else '' }}>MCQ</option>
+                    <option value="true_false" {{ 'selected' if filters.type == 'true_false' else '' }}>True/False</option>
+                    <option value="short_answer" {{ 'selected' if filters.type == 'short_answer' else '' }}>Short Answer</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Difficulty</label>
+                <select name="difficulty" class="form-select form-select-sm">
+                    <option value="">All Levels</option>
+                    <option value="easy" {{ 'selected' if filters.difficulty == 'easy' else '' }}>Easy</option>
+                    <option value="medium" {{ 'selected' if filters.difficulty == 'medium' else '' }}>Medium</option>
+                    <option value="hard" {{ 'selected' if filters.difficulty == 'hard' else '' }}>Hard</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Document</label>
+                <select name="document_id" class="form-select form-select-sm">
+                    <option value="">All Documents</option>
+                    {% for d in documents %}
+                        <option value="{{ d.id }}" {{ 'selected' if filters.document_id == (d.id|string) else '' }}>{{ d.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                <a href="{{ url_for('student_question_bank') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="custom-card p-4">
+        {% if questions %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Type</th>
+                            <th>Difficulty</th>
+                            <th>Question &amp; Options</th>
+                            <th>Answer</th>
+                            <th>Document</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in questions %}
+                        <tr>
+                            <td><span class="badge bg-primary-subtle text-primary text-uppercase">{{ q.question_type|replace('_', ' ') }}</span></td>
+                            <td><span class="badge badge-diff-{{ q.difficulty }} text-capitalize">{{ q.difficulty }}</span></td>
+                            <td style="max-width: 360px;">
+                                <div class="fw-semibold text-dark">{{ q.question_text }}</div>
+                                {% if q.options %}
+                                    <div class="small text-muted mt-1">{{ q.options|join(' | ') }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="small"><span class="badge bg-success">{{ q.correct_answer[:80] }}</span></td>
+                            <td class="small"><a href="{{ url_for('note_detail', note_id=q.document_id) }}">{{ q.document_title }}</a></td>
+                            <td class="text-end">
+                                <form method="POST" action="{{ url_for('student_delete_question', question_id=q.id) }}" onsubmit="return confirm('Delete this question?');" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-4 mb-0">No questions match your current filter.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Feedback &amp; Complaints{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-comments text-primary me-2"></i>Student Feedback &amp; Website Complaints</h3>
+            <p class="text-muted mb-0">Review student feedback, investigate complaints, and respond directly.</p>
+        </div>
+        <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">Total Entries: {{ items|length }}</span>
+    </div>
+
+    <div class="custom-card p-3 mb-4">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All Categories</option>
+                    <option value="feedback" {{ 'selected' if filters.category == 'feedback' else '' }}>Feedback</option>
+                    <option value="complaint" {{ 'selected' if filters.category == 'complaint' else '' }}>Website Complaint</option>
+                    <option value="bug" {{ 'selected' if filters.category == 'bug' else '' }}>Bug Report</option>
+                    <option value="feature" {{ 'selected' if filters.category == 'feature' else '' }}>Feature Request</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option value="pending" {{ 'selected' if filters.status == 'pending' else '' }}>Pending</option>
+                    <option value="reviewed" {{ 'selected' if filters.status == 'reviewed' else '' }}>Reviewed</option>
+                    <option value="resolved" {{ 'selected' if filters.status == 'resolved' else '' }}>Resolved</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                <a href="{{ url_for('admin_feedback') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-3">
+        {% if items %}
+            {% for f in items %}
+            <div class="col-12">
+                <div class="custom-card p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-1">{{ f.subject }}</h5>
+                            <div class="small text-muted">
+                                From <strong>{{ f.student_name }}</strong> ({{ f.student_email }}) &bull; {{ f.created_at[:16] }} &bull; Rating: {{ f.rating }}/5
+                            </div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <span class="badge {{ 'bg-danger' if f.category == 'complaint' else 'bg-info text-dark' }} text-uppercase">{{ f.category }}</span>
+                            <span class="badge {{ 'bg-success' if f.status == 'resolved' else ('bg-primary' if f.status == 'reviewed' else 'bg-warning text-dark') }} text-capitalize">{{ f.status }}</span>
+                        </div>
+                    </div>
+                    <p class="mb-3">{{ f.message }}</p>
+
+                    <form method="POST" action="{{ url_for('admin_update_feedback', feedback_id=f.id) }}" class="row g-2 align-items-center bg-light p-3 rounded-3 border">
+                        <div class="col-md-3">
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="pending" {{ 'selected' if f.status == 'pending' else '' }}>Pending</option>
+                                <option value="reviewed" {{ 'selected' if f.status == 'reviewed' else '' }}>Reviewed</option>
+                                <option value="resolved" {{ 'selected' if f.status == 'resolved' else '' }}>Resolved</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="admin_reply" value="{{ f.admin_reply or '' }}" class="form-control form-control-sm" placeholder="Write reply to student...">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">Update</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="custom-card p-5 text-center text-muted">No feedback or complaints found.</div>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
