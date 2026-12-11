@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Auto Question Generator
 
 **Auto Question Generator** is a web-based study and assessment platform built with **Python Flask**, **MySQL 8.0**, **PyPDF**, and **NLP**.
@@ -26,3 +27,7 @@ Open `http://127.0.0.1:5000` in your browser.
 ```bash
 python test_project.py
 ```
+=======
+# Auto_question_generator
+Smart AI-Powered Question Generation System
+>>>>>>> bd8732a2aba0955b45c41acb74de0471f26f5b6f
