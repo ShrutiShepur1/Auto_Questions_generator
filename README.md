@@ -6,8 +6,13 @@
 ## Database Setup (MySQL Workbench 8.0 CE)
 - **Host:** `localhost`
 - **Port:** `3306` (Local instance MySQL80)
+<<<<<<< HEAD
 - **Username:** `username`
 - **Password:** `******`
+=======
+- **Username:** `UserName`
+- **Password:** `****`
+>>>>>>> 260d3d8 (Updated login and question bank pages)
 - **Database:** `Auto_Question_generation_ai`
 
 You can run `schema.sql` directly in MySQL Workbench 8.0 CE or simply start the app (`python app.py`), which automatically creates the database and all 8 tables (`users`, `documents`, `generation_history`, `questions`, `quiz_scores`, `feedback`, `activity_logs`, `site_settings`).

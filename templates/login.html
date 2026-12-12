@@ -57,7 +57,7 @@
                     </button>
                 </form>
 
-                <div class="mt-4 p-3 bg-light rounded-3 border small">
+                <!-- <div class="mt-4 p-3 bg-light rounded-3 border small">
                     <p class="fw-bold mb-1 text-primary">
                         <i class="fa-solid fa-circle-question me-1"></i> Demo Credentials:
                     </p>
@@ -65,7 +65,7 @@
                         <strong>Admin Login:</strong> <code class="text-dark">admin</code> / Password: <code class="text-dark">admin123</code><br>
                         <strong>Student Login:</strong> Register using the link below to create an account.
                     </div>
-                </div>
+                </div> -->
 
                 <div class="text-center mt-4 pt-2 border-top">
                     <p class="text-muted small mb-0">
@@ -84,29 +84,35 @@
 
 {% block extra_scripts %}
 <script>
+
 function setRole(role) {
     document.getElementById('roleInput').value = role;
+
     const studentBtn = document.getElementById('student-tab');
     const adminBtn = document.getElementById('admin-tab');
     const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
 
     if (role === 'admin') {
         adminBtn.classList.add('active');
         studentBtn.classList.remove('active');
-        emailInput.placeholder = "admin or admin@autoquestiongen.com";
-        if (!emailInput.value) emailInput.value = "admin";
-        document.getElementById('password').value = "admin123";
+
+        emailInput.placeholder = "Enter admin username or email";
     } else {
         studentBtn.classList.add('active');
         adminBtn.classList.remove('active');
-        emailInput.placeholder = "e.g. student@college.edu";
-        if (emailInput.value === "admin") emailInput.value = "";
-        document.getElementById('password').value = "";
+
+        emailInput.placeholder = "Enter student email";
     }
+
+    // Never automatically fill credentials
+    emailInput.value = "";
+    passwordInput.value = "";
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     setRole("{{ prefilled_role or 'student' }}");
 });
+
 </script>
 {% endblock %}
